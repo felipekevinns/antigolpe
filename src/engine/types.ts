@@ -1,0 +1,27 @@
+export type RiskLevel = 'baixo' | 'medio' | 'alto' | 'critico'
+
+export type InputType = 'texto' | 'imagem' | 'link'
+
+export interface Signal {
+  /** Identificador estável do sinal (usado em testes e recomendações). */
+  id: string
+  /** Título curto exibido ao usuário. */
+  titulo: string
+  /** Explicação em linguagem simples de por que isso é suspeito. */
+  descricao: string
+  /** Peso na pontuação de risco (0-100). */
+  peso: number
+}
+
+export interface AnalysisResult {
+  nivel: RiskLevel
+  /** Pontuação de 0 a 100. */
+  pontuacao: number
+  /** Resumo de uma ou duas frases. */
+  resumo: string
+  sinais: Signal[]
+  recomendacoes: string[]
+  /** Qual motor produziu o resultado. */
+  origem: 'ia' | 'regras'
+  tipoEntrada: InputType
+}
