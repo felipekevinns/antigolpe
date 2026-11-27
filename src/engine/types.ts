@@ -19,6 +19,8 @@ export interface AnalysisResult {
   pontuacao: number
   /** Resumo de uma ou duas frases. */
   resumo: string
+  /** Nome do golpe identificado (apenas quando a IA reconhece um). */
+  tipoGolpe?: string
   sinais: Signal[]
   recomendacoes: string[]
   /** Qual motor produziu o resultado. */
