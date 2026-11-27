@@ -100,6 +100,8 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
   const [link, setLink] = useState('')
   const [imagem, setImagem] = useState<ImagemPreparada | null>(null)
   const [arrastando, setArrastando] = useState(false)
+  /** O print está sendo comprimido e lido (QR Code): o botão espera terminar. */
+  const [preparando, setPreparando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [estado, setEstado] = useState<Estado>({ fase: 'ocioso' })
   const painelRef = useRef<HTMLDivElement>(null)
@@ -109,11 +111,14 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
   const receberImagem = useCallback(async (arquivo: File | undefined | null) => {
     if (!arquivo) return
     setErro(null)
+    setModo('imagem')
+    setPreparando(true)
     try {
       setImagem(await prepararImagem(arquivo))
-      setModo('imagem')
     } catch (e) {
       setErro((e as Error).message)
+    } finally {
+      setPreparando(false)
     }
   }, [])
 
@@ -380,9 +385,17 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
               </p>
             )}
 
-            <button className="botao" onClick={examinar} disabled={analisando}>
-              {analisando ? 'Examinando…' : modo === 'link' ? 'Examinar link' : modo === 'imagem' ? 'Examinar print' : 'Examinar mensagem'}
-              {!analisando && <Seta />}
+            <button className="botao" onClick={examinar} disabled={analisando || (modo === 'imagem' && preparando)}>
+              {analisando
+                ? 'Examinando…'
+                : modo === 'imagem' && preparando
+                  ? 'Lendo o print…'
+                  : modo === 'link'
+                    ? 'Examinar link'
+                    : modo === 'imagem'
+                      ? 'Examinar print'
+                      : 'Examinar mensagem'}
+              {!analisando && !(modo === 'imagem' && preparando) && <Seta />}
             </button>
 
             <p className="aviso-privacidade">
