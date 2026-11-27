@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Entrada } from '../ai/gemini'
+import { analisarComIA, type Entrada } from '../ai/gemini'
 import { analisar } from '../analyze'
 import { consultarSafeBrowsing } from '../safebrowsing'
 import { compartilhar } from '../compartilhar'
@@ -20,8 +20,6 @@ const MODOS: { id: Modo; nome: string; dica: string }[] = [
 
 const LIMITE_TEXTO = 4000
 
-// Carrega o módulo da IA só quando precisa (deixa a primeira abertura mais leve no celular).
-const carregarIA = () => import('../ai/gemini')
 
 type Estado =
   | { fase: 'ocioso' }
@@ -108,12 +106,6 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
   const arquivoRef = useRef<HTMLInputElement>(null)
   const textoRef = useRef<HTMLTextAreaElement>(null)
 
-  // Pré-carrega a IA em segundo plano depois que a página abre.
-  useEffect(() => {
-    const t = setTimeout(() => void carregarIA(), 1200)
-    return () => clearTimeout(t)
-  }, [])
-
   const receberImagem = useCallback(async (arquivo: File | undefined | null) => {
     if (!arquivo) return
     setErro(null)
@@ -173,9 +165,6 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
     const inicio = Date.now()
     let resultado: AnalysisResult
     try {
-      const { analisarComIA } = await carregarIA().catch(() => ({
-        analisarComIA: () => Promise.reject(new Error('IA indisponível')),
-      }))
       resultado = await analisar(entrada, analisarComIA, consultarSafeBrowsing)
     } catch (e) {
       setEstado({ fase: 'ocioso' })

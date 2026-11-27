@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test'
+
+/**
+ * Testes de ponta a ponta (e2e) contra a versão de produção do site, servida localmente.
+ * A IA e o Google Safe Browsing são simulados: os testes são rápidos, estáveis
+ * e não gastam a cota gratuita. Para testar o site publicado com a IA real,
+ * use `npm run test:ao-vivo`.
+ */
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  retries: 1,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  use: {
+    baseURL: 'http://localhost:4173',
+    locale: 'pt-BR',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    { name: 'computador', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'celular', use: { ...devices['Pixel 7'] } },
+  ],
+  webServer: {
+    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+})

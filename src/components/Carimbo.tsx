@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { RiskLevel } from '../engine/types'
 
 const PALAVRAS: Record<RiskLevel, string[]> = {
@@ -12,7 +13,9 @@ export function Carimbo({ nivel, numero }: { nivel: RiskLevel; numero: number })
   const maior = Math.max(...linhas.map((l) => l.length))
   const tamanho = maior <= 5 ? 19 : maior <= 6 ? 16 : 13
   const n = String(numero).padStart(4, '0')
-  const filtro = `tinta-${nivel}`
+  const id = useId().replace(/:/g, '')
+  const filtro = `tinta-${id}`
+  const arco = `arco-${id}`
 
   return (
     <div className="carimbo" aria-hidden="true">
@@ -26,13 +29,13 @@ export function Carimbo({ nivel, numero }: { nivel: RiskLevel; numero: number })
               <feFuncA type="discrete" tableValues="0 1 1 1 1 1 0.85 1" />
             </feComponentTransfer>
           </filter>
-          <path id={`arco-${nivel}`} d="M -52 0 A 52 52 0 1 1 52 0 A 52 52 0 1 1 -52 0" />
+          <path id={arco} d="M -52 0 A 52 52 0 1 1 52 0 A 52 52 0 1 1 -52 0" />
         </defs>
         <g filter={`url(#${filtro})`}>
           <circle r="60" fill="none" stroke="currentColor" strokeWidth="3.2" />
           <circle r="44" fill="none" stroke="currentColor" strokeWidth="1.2" />
           <text fontSize="7.4" letterSpacing="1.6">
-            <textPath href={`#arco-${nivel}`} startOffset="0">
+            <textPath href={`#${arco}`} startOffset="0">
               ANTIGOLPE · LAUDO Nº {n} · VERIFICADO ·
             </textPath>
           </text>

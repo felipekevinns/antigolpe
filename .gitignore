@@ -26,3 +26,5 @@ dist-ssr
 .firebase/
 .env.local
 capturas/
+playwright-report/
+test-results/

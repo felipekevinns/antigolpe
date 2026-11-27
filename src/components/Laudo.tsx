@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { dividirEmPedacos, encontrarTrechos } from '../engine/highlight'
 import type { AnalysisResult, RiskLevel } from '../engine/types'
 import { analisarUrl, dissecarUrl } from '../engine/url'
@@ -172,6 +172,7 @@ function LinkReal({ link }: { link: string }) {
 }
 
 export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: LaudoProps) {
+  const idVeredito = useId()
   const v = VEREDITO[resultado.nivel]
   const temConteudo = Boolean(conteudo || imagemUrl)
   const n = (base: number) => String(base + (temConteudo ? 1 : 0)).padStart(2, '0')
@@ -181,7 +182,7 @@ export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: L
   }, [resultado])
 
   return (
-    <article className="laudo" data-nivel={resultado.nivel} aria-labelledby={`veredito-${numero}`}>
+    <article className="laudo" data-nivel={resultado.nivel} aria-labelledby={idVeredito}>
       <div className="laudo__faixa mono">
         <span>Laudo nº {String(numero).padStart(4, '0')}</span>
         <span>{formatarData(data)}</span>
@@ -190,7 +191,7 @@ export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: L
       <header className="laudo__topo">
         <div className="laudo__cabeca">
           <p className="laudo__rotulo mono">{v.rotulo}</p>
-          <h2 id={`veredito-${numero}`} className="laudo__veredito">
+          <h2 id={idVeredito} className="laudo__veredito">
             {v.titulo}
           </h2>
           {resultado.tipoGolpe && <p className="laudo__tipo">{resultado.tipoGolpe}</p>}
