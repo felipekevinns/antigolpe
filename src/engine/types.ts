@@ -11,6 +11,8 @@ export interface Signal {
   descricao: string
   /** Peso na pontuação de risco (0-100). */
   peso: number
+  /** Trecho exato do conteúdo que mostra o sinal (quando a IA consegue citar). */
+  trecho?: string
 }
 
 export interface AnalysisResult {

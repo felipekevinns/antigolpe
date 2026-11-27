@@ -8,7 +8,8 @@ Considere golpes comuns no Brasil: falso parente com número novo, clonagem de W
 
 Regras:
 - Escreva em português do Brasil, linguagem simples, para alguém sem conhecimento técnico.
-- Seja objetivo: cada sinal deve citar algo concreto do conteúdo.
+- Seja objetivo: cada sinal deve citar algo concreto do conteúdo e, em "trecho", copiar exatamente as palavras que mostram o sinal (curto, até 8 palavras).
+- Títulos de sinais curtos (até 6 palavras). Descrições de 1 a 2 frases.
 - Não invente: se o conteúdo for normal, diga que o risco é baixo.
 - Em prints, leia todo o texto visível (remetente, número, links, valores).
 - "pontuacao" vai de 0 (seguro) a 100 (golpe certo). Use: baixo < 20, medio 20-44, alto 45-69, critico >= 70.
@@ -31,6 +32,10 @@ export const SCHEMA_RESPOSTA = {
           titulo: { type: 'string' },
           descricao: { type: 'string' },
           gravidade: { type: 'string', enum: ['baixa', 'media', 'alta'] },
+          trecho: {
+            type: 'string',
+            description: 'Cópia EXATA (mesmas letras e acentos) do pedaço curto do conteúdo que mostra o sinal. Vazio se não houver.',
+          },
         },
         required: ['titulo', 'descricao', 'gravidade'],
       },
@@ -48,7 +53,7 @@ interface RespostaIA {
   pontuacao: number
   resumo: string
   tipoGolpe: string
-  sinais: { titulo: string; descricao: string; gravidade: keyof typeof PESO_GRAVIDADE }[]
+  sinais: { titulo: string; descricao: string; gravidade: keyof typeof PESO_GRAVIDADE; trecho?: string }[]
   recomendacoes: string[]
 }
 
@@ -63,6 +68,7 @@ export function converterResposta(json: string, tipoEntrada: InputType): Analysi
     titulo: s.titulo,
     descricao: s.descricao,
     peso: PESO_GRAVIDADE[s.gravidade] ?? 10,
+    trecho: s.trecho?.trim() || undefined,
   }))
   const tipo = r.tipoGolpe && !/^nenhum/i.test(r.tipoGolpe) ? r.tipoGolpe : undefined
   return {

@@ -11,7 +11,7 @@ interface RegraTexto {
   padroes: RegExp[]
 }
 
-const REGRAS: RegraTexto[] = [
+export const REGRAS: RegraTexto[] = [
   {
     id: 'urgencia',
     titulo: 'Pressão e urgência',

@@ -195,3 +195,38 @@ export function analisarUrl(entrada: string): Signal[] {
 
   return sinais
 }
+
+const SUFIXOS_DUPLOS = ['com.br', 'gov.br', 'org.br', 'net.br', 'edu.br', 'art.br', 'blog.br', 'co.uk', 'com.ar', 'com.pt']
+
+export interface UrlDissecada {
+  protocolo: string
+  /** Parte antes do domínio real (subdomínios) — é aqui que golpistas colocam nomes de marcas. */
+  antes: string
+  /** O domínio que realmente controla o site. */
+  dominio: string
+  /** Caminho, busca etc. */
+  depois: string
+  /** Texto antes de um "@" (ignorado pelo navegador). */
+  disfarce: string
+}
+
+/** Separa o link em partes para mostrar ao usuário qual é o site de verdade. */
+export function dissecarUrl(entrada: string): UrlDissecada | null {
+  const url = parseUrl(entrada)
+  if (!url) return null
+  const host = url.hostname.toLowerCase()
+  const partes = host.split('.')
+  const duplo = SUFIXOS_DUPLOS.some((s) => host === s || host.endsWith('.' + s))
+  const qtd = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ? 4 : duplo ? 3 : 2
+  const dominio = partes.slice(-qtd).join('.')
+  const antes = partes.length > qtd ? partes.slice(0, -qtd).join('.') + '.' : ''
+  const resto = url.pathname + url.search + url.hash
+  const disfarce = url.username ? decodeURIComponent(url.username) + (url.password ? ':' + url.password : '') + '@' : ''
+  return {
+    protocolo: url.protocol + '//',
+    antes,
+    dominio: dominio + (url.port ? ':' + url.port : ''),
+    depois: resto === '/' ? '' : resto,
+    disfarce,
+  }
+}
