@@ -6,7 +6,7 @@
 import type { Signal } from './engine/types'
 import { parseUrl } from './engine/url'
 
-export const CHAVE_SAFE_BROWSING = ''
+export const CHAVE_SAFE_BROWSING = 'AIzaSyDnjo2tEugFOd2NDish_L4MuLEs_gvX2T8'
 
 export type TipoAmeaca = 'SOCIAL_ENGINEERING' | 'MALWARE' | 'UNWANTED_SOFTWARE' | 'POTENTIALLY_HARMFUL_APPLICATION'
 
