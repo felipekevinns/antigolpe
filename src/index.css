@@ -1561,10 +1561,13 @@ p {
 }
 
 .registro__texto {
+  display: grid;
   min-width: 0;
 }
 
 .registro__trecho {
+  display: block;
+  min-width: 0;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1572,6 +1575,7 @@ p {
 }
 
 .registro__meta {
+  display: block;
   color: var(--tinta-3);
   margin-top: 4px;
 }
@@ -1838,6 +1842,19 @@ p {
 }
 
 /* ---------- Telas maiores ---------- */
+
+/* No celular, o trecho do histórico mostra até 2 linhas antes de cortar. */
+@media (max-width: 979px) {
+  .registro__trecho {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
 
 @media (min-width: 640px) {
   .cartoes {
