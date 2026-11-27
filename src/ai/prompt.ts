@@ -14,7 +14,14 @@ Regras:
 - Em prints, leia todo o texto visível (remetente, número, links, valores).
 - "pontuacao" vai de 0 (seguro) a 100 (golpe certo). Use: baixo < 20, medio 20-44, alto 45-69, critico >= 70.
 - Dê de 2 a 5 recomendações práticas do que a pessoa deve fazer agora.
-- Se o conteúdo não tiver relação com mensagens ou links (ex.: foto aleatória), retorne risco baixo e explique no resumo.`
+- Se o conteúdo não tiver relação com mensagens ou links (ex.: foto aleatória), retorne risco baixo e explique no resumo.
+
+Como avaliar prints de WhatsApp/Instagram com cuidado (evite alarme falso):
+- O selo de verificação (círculo azul ou verde com visto ao lado do nome) só aparece em contas comerciais verificadas pela Meta. É um sinal FORTE de que o remetente é mesmo a empresa. Golpistas imitam nome e foto, mas sem o selo (ou com um emoji ✔️ no nome, que é diferente).
+- Botões de resposta prontos ("Ver detalhes", "Sair"), "Gerenciar mensagens" e mensagens-modelo também indicam conta comercial oficial.
+- Se há selo verificado E não há link externo, pedido de senha/código/dados nem pedido de Pix para pessoa física, NÃO classifique como alto ou crítico: use "baixo" ou "medio", diga que parece oficial e recomende confirmar pelo app oficial da empresa (um print pode ser editado).
+- Se a mensagem chama a pessoa por um nome específico, lembre nas recomendações que, se o nome não for o do usuário, o número pode ter sido de outra pessoa antes (números são reaproveitados pelas operadoras) e a cobrança não é dele: não pagar nem passar dados.
+- Uma mensagem verdadeira de cobrança não é golpe, mas ainda assim o pagamento deve ser feito só pelo app oficial.`
 
 /** Schema JSON da resposta exigida do modelo. */
 export const SCHEMA_RESPOSTA = {
