@@ -16,6 +16,8 @@ export default defineConfig({
     locale: 'pt-BR',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // O app offline (service worker) é testado à parte; nos demais testes ele ficaria guardando versões em cache.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'computador', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

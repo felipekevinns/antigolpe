@@ -38,7 +38,8 @@ function montarPartes(e: Entrada): (string | Part)[] {
     case 'imagem':
       return [
         { type: 'inlineData', inlineData: { data: e.base64, mimeType: e.mimeType } },
-        'Analise este print de conversa/mensagem recebida.' + (e.texto ? `\nContexto do usuário: ${e.texto}` : ''),
+        'Analise este print de conversa/mensagem recebida.' +
+          (e.texto ? `\nO print contém um QR Code, que lemos e que leva a: ${e.texto}\nAvalie também esse destino.` : ''),
       ]
   }
 }

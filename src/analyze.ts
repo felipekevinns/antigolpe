@@ -1,6 +1,7 @@
 import type { Entrada } from './ai/gemini'
+import { extrairAchados, sinaisDosAchados, temAchados } from './engine/achados'
 import { extrairUrls } from './engine/normalize'
-import { analisarLink, analisarTexto } from './engine/rules'
+import { analisarLink, analisarTexto, nivelPorPontuacao } from './engine/rules'
 import type { AnalysisResult, RiskLevel } from './engine/types'
 import { sinalDaLista, type ResultadoLista } from './safebrowsing'
 
@@ -15,10 +16,15 @@ function analisarComRegras(e: Entrada): AnalysisResult | null {
   return e.texto?.trim() ? { ...analisarTexto(e.texto), tipoEntrada: 'imagem' } : null
 }
 
+function textoDaEntrada(e: Entrada): string {
+  if (e.tipo === 'texto') return e.texto
+  if (e.tipo === 'imagem') return e.texto ?? ''
+  return ''
+}
+
 function linksDaEntrada(e: Entrada): string[] {
   if (e.tipo === 'link') return [e.link]
-  if (e.tipo === 'texto') return extrairUrls(e.texto)
-  return []
+  return extrairUrls(textoDaEntrada(e))
 }
 
 async function combinarIAeRegras(e: Entrada, ia: AnalisadorIA, regras: AnalysisResult | null): Promise<AnalysisResult> {
@@ -44,6 +50,33 @@ async function combinarIAeRegras(e: Entrada, ia: AnalisadorIA, regras: AnalysisR
 }
 
 /**
+ * Fatos verificados (Pix, boleto, telefone estrangeiro) entram no resultado mesmo
+ * quando a IA respondeu — são conferências matemáticas, não opinião.
+ */
+function anexarAchados(resultado: AnalysisResult, e: Entrada): AnalysisResult {
+  const texto = textoDaEntrada(e)
+  if (!texto) return resultado
+  const achados = extrairAchados(texto)
+  if (!temAchados(achados)) return resultado
+
+  // Os fatos vêm sempre primeiro na lista: são a prova mais forte do laudo.
+  const fatos = sinaisDosAchados(texto, achados)
+  const idsFatos = new Set(fatos.map((s) => s.id))
+  const outros = resultado.sinais.filter((s) => !idsFatos.has(s.id))
+  const pesoFatos = fatos.reduce((soma, s) => soma + s.peso, 0)
+  const pontuacao = Math.min(100, Math.max(resultado.pontuacao, pesoFatos))
+  const nivelFatos = nivelPorPontuacao(pesoFatos)
+  const nivel = ORDEM.indexOf(nivelFatos) > ORDEM.indexOf(resultado.nivel) ? nivelFatos : resultado.nivel
+  return {
+    ...resultado,
+    nivel,
+    pontuacao: Math.max(pontuacao, resultado.pontuacao),
+    sinais: [...fatos, ...outros],
+    achados,
+  }
+}
+
+/**
  * Analisa usando a IA e, se ela falhar, cai para o motor de regras local.
  * Quando os dois funcionam, o nível final nunca fica abaixo do que as regras
  * encontraram — assim um golpe óbvio nunca aparece como "baixo risco".
@@ -57,7 +90,8 @@ export async function analisar(e: Entrada, ia: AnalisadorIA, listas?: ConsultaLi
   const consulta: Promise<ResultadoLista | undefined> =
     listas && links.length ? listas(links).catch(() => ({ estado: 'indisponivel' }) as const) : Promise.resolve(undefined)
 
-  const [resultado, lista] = await Promise.all([combinarIAeRegras(e, ia, regras), consulta])
+  const [combinado, lista] = await Promise.all([combinarIAeRegras(e, ia, regras), consulta])
+  const resultado = anexarAchados(combinado, e)
   if (!lista) return resultado
 
   if (lista.estado === 'encontrado') {

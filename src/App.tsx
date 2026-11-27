@@ -3,12 +3,14 @@ import { useHistorico } from './historico'
 import { Analisar } from './pages/Analisar'
 import { Dicas } from './pages/Dicas'
 import { Historico, LaudoSalvo } from './pages/Historico'
+import { Quiz } from './pages/Quiz'
 import { href, useRota, type Rota } from './router'
 
 const LINKS: { rota: Rota; nome: string; indice: string }[] = [
   { rota: { pagina: 'analisar' }, nome: 'Analisar', indice: '01' },
-  { rota: { pagina: 'historico' }, nome: 'Histórico', indice: '02' },
-  { rota: { pagina: 'dicas' }, nome: 'Dicas', indice: '03' },
+  { rota: { pagina: 'quiz' }, nome: 'Quiz', indice: '02' },
+  { rota: { pagina: 'historico' }, nome: 'Histórico', indice: '03' },
+  { rota: { pagina: 'dicas' }, nome: 'Dicas', indice: '04' },
 ]
 
 export default function App() {
@@ -54,6 +56,7 @@ export default function App() {
         {rota.pagina === 'historico' && <Historico />}
         {rota.pagina === 'laudo' && <LaudoSalvo id={rota.id} avisar={avisar} />}
         {rota.pagina === 'dicas' && <Dicas />}
+        {rota.pagina === 'quiz' && <Quiz avisar={avisar} />}
       </main>
 
       <footer className="rodape">

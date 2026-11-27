@@ -27,6 +27,29 @@ export const MARCAS: Record<string, string[]> = {
   instagram: ['instagram.com'],
   facebook: ['facebook.com'],
   paypal: ['paypal.com'],
+  ifood: ['ifood.com.br'],
+  sabesp: ['sabesp.com.br'],
+  cemig: ['cemig.com.br'],
+  copel: ['copel.com'],
+  cpfl: ['cpfl.com.br'],
+  americanas: ['americanas.com.br'],
+  casasbahia: ['casasbahia.com.br'],
+  kabum: ['kabum.com.br'],
+  shein: ['shein.com', 'shein.com.br'],
+  aliexpress: ['aliexpress.com'],
+}
+
+/**
+ * Marcas de nome curto ou comum ("vivo", "tim"): só contam quando aparecem como
+ * parte separada do endereço (vivo-fatura.xyz), para não acusar "aovivo.com.br".
+ */
+export const MARCAS_ROTULO: Record<string, string[]> = {
+  vivo: ['vivo.com.br'],
+  claro: ['claro.com.br'],
+  tim: ['tim.com.br'],
+  uber: ['uber.com'],
+  enel: ['enel.com.br'],
+  inter: ['bancointer.com.br', 'inter.co'],
 }
 
 const ENCURTADORES = [
@@ -124,7 +147,7 @@ export function analisarUrl(entrada: string): Signal[] {
   }
 
   if (homografo.estrangeiras.length > 0) {
-    const copiaDe = Object.values(MARCAS)
+    const copiaDe = [...Object.values(MARCAS), ...Object.values(MARCAS_ROTULO)]
       .flat()
       .find((d) => hostVisual === d || hostVisual.endsWith('.' + d))
     const exemplos = homografo.estrangeiras
@@ -169,20 +192,23 @@ export function analisarUrl(entrada: string): Signal[] {
   // Imitação de marca: nome da marca (ou parecido) no endereço, mas fora do domínio oficial.
   const hostLimpo = desfazerDisfarce(hostVisual.replace(/-/g, ''))
   const rotulos = hostVisual.split(/[.-]/).map(desfazerDisfarce)
-  for (const [marca, oficiais] of Object.entries(MARCAS)) {
-    if (ehDominioOficial(host, oficiais)) continue
-    const contem = hostLimpo.includes(marca)
-    const parecido =
-      marca.length >= 5 && rotulos.some((r) => r !== marca && Math.abs(r.length - marca.length) <= 1 && distancia(r, marca) === 1)
-    if (contem || parecido) {
-      sinais.push({
-        id: 'url-imitacao-marca',
-        titulo: `Imita o nome "${marca}"`,
-        descricao: `O endereço lembra "${marca}", mas não é o site oficial (${oficiais.join(' ou ')}).`,
-        peso: 45,
-      })
-      break
-    }
+  const imitada =
+    Object.entries(MARCAS).find(([marca, oficiais]) => {
+      if (ehDominioOficial(host, oficiais)) return false
+      const contem = hostLimpo.includes(marca)
+      const parecido =
+        marca.length >= 5 && rotulos.some((r) => r !== marca && Math.abs(r.length - marca.length) <= 1 && distancia(r, marca) === 1)
+      return contem || parecido
+    }) ??
+    Object.entries(MARCAS_ROTULO).find(([marca, oficiais]) => !ehDominioOficial(host, oficiais) && rotulos.includes(marca))
+  if (imitada) {
+    const [marca, oficiais] = imitada
+    sinais.push({
+      id: 'url-imitacao-marca',
+      titulo: `Imita o nome "${marca}"`,
+      descricao: `O endereço lembra "${marca}", mas não é o site oficial (${oficiais.join(' ou ')}).`,
+      peso: 45,
+    })
   }
 
   const iscas = PALAVRAS_ISCA.filter((p) => completo.includes(p))

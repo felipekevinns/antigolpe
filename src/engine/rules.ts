@@ -1,3 +1,4 @@
+import { extrairAchados, sinaisDosAchados } from './achados'
 import { extrairUrls, normalizar } from './normalize'
 import type { AnalysisResult, InputType, RiskLevel, Signal } from './types'
 import { analisarUrl, parseUrl } from './url'
@@ -144,7 +145,50 @@ export const REGRAS: RegraTexto[] = [
     padroes: [
       /\b(itau|bradesco|santander|caixa|banco do brasil|nubank|banco inter|picpay|mercado pago|mercado livre)\b/,
       /\b(correios|receita federal|gov\.?br|serasa|detran|inss|shopee|amazon|magalu|netflix)\b/,
+      /\b(ifood|uber|claro|vivo|tim|sabesp|cemig|copel|cpfl|enel|americanas|casas bahia|kabum|shein|aliexpress)\b/,
     ],
+  },
+  {
+    id: 'suporte-falso',
+    titulo: 'Falso suporte técnico',
+    descricao: 'Pedem para instalar programa de acesso remoto ou dizem que seu aparelho está com vírus. Com acesso remoto, o golpista controla seu celular ou computador.',
+    peso: 40,
+    padroes: [
+      /\b(anydesk|teamviewer|rustdesk|acesso remoto)\b/,
+      /\bseu (computador|celular|aparelho|dispositivo) (esta|foi) (infectado|hackeado|invadido|com virus)\b/,
+      /\b(baix|instal)(e|ar) o (aplicativo|app|programa) (de|do) (suporte|seguranca|atendimento)\b/,
+    ],
+  },
+  {
+    id: 'comprovante-falso',
+    titulo: 'Pagamento "a mais" ou comprovante estranho',
+    descricao: 'Golpe do Pix agendado ou do "paguei a mais": mostram um comprovante que não foi pago de verdade e pedem para você devolver a diferença.',
+    peso: 40,
+    padroes: [
+      /\bpix agendado\b/,
+      /\b(paguei|transferi|mandei|depositei|fiz o pix) (a mais|errado|por engano|duas vezes)\b/,
+      /\bdevolv(e|a|er|ido) (a diferenca|o valor|o excedente)\b/,
+      /\bcomprovante\b.*\b(agendad|programad)/,
+    ],
+  },
+  {
+    id: 'emprestimo-falso',
+    titulo: 'Empréstimo fácil com taxa antecipada',
+    descricao: 'Empréstimo "aprovado" sem você pedir, ou que exige pagar uma taxa antes de liberar o dinheiro. Instituições sérias descontam taxas do próprio empréstimo.',
+    peso: 40,
+    padroes: [
+      /\b(emprestimo|credito) (pre-?aprovado|aprovado|liberado)\b/,
+      /\b(taxa|deposito|pagamento) (antecipad|de liberacao|para liberar|de abertura de credito)/,
+      /\bsem consulta (ao |a )?(spc|serasa|score)\b/,
+      /\bmargem consignavel\b/,
+    ],
+  },
+  {
+    id: 'leilao-falso',
+    titulo: 'Leilão com preço bom demais',
+    descricao: 'Sites e perfis de leilão falsos anunciam carros e motos muito abaixo do preço e pedem pagamento por Pix.',
+    peso: 35,
+    padroes: [/\bleil(ao|oes|oeiro)\b.*\b(veiculo|carro|moto|lance|arremat|lote)/, /\b(arremate|lance) (agora|ja)\b/],
   },
   {
     id: 'saudacao-generica',
@@ -164,6 +208,10 @@ const COMBINACOES: { ids: string[]; bonus: number }[] = [
   { ids: ['premio', 'link'], bonus: 10 },
   { ids: ['divida-multa', 'pedido-pix'], bonus: 15 },
   { ids: ['instituicao', 'url-imitacao-marca'], bonus: 15 },
+  { ids: ['tel-estrangeiro', 'emprego-falso'], bonus: 20 },
+  { ids: ['tel-estrangeiro', 'investimento'], bonus: 20 },
+  { ids: ['emprestimo-falso', 'pedido-pix'], bonus: 15 },
+  { ids: ['suporte-falso', 'instituicao'], bonus: 10 },
 ]
 
 const RECOMENDACOES: Record<string, string> = {
@@ -180,6 +228,14 @@ const RECOMENDACOES: Record<string, string> = {
   investimento: 'Verifique se a empresa é autorizada na CVM (gov.br/cvm) antes de investir.',
   'url-imitacao-marca': 'Não abra o link: ele imita o site de uma empresa conhecida.',
   'url-encurtador': 'Links encurtados escondem o destino — evite clicar se não souber quem enviou.',
+  'suporte-falso': 'Nunca instale programas de acesso remoto a pedido de quem entrou em contato com você.',
+  'comprovante-falso': 'Confira no extrato do seu banco se o dinheiro realmente entrou antes de devolver qualquer valor.',
+  'emprestimo-falso': 'Não pague taxa para liberar empréstimo. Contrate só pelo app ou agência do seu banco.',
+  'leilao-falso': 'Confira se o leiloeiro está registrado na Junta Comercial do estado antes de dar qualquer lance.',
+  'tel-estrangeiro': 'Desconfie de ofertas de emprego ou investimento vindas de números de outros países.',
+  'pix-recebedor-divergente': 'Não pague: o Pix vai para outra pessoa, não para a empresa citada na mensagem.',
+  'pix-adulterado': 'Não use este código Pix: ele foi alterado. Peça um novo código pelo app oficial da empresa.',
+  'boleto-invalido': 'Não pague este boleto. Emita a segunda via direto no site ou app oficial da empresa.',
 }
 
 const RECOMENDACOES_PADRAO = {
@@ -246,6 +302,8 @@ export function analisarTexto(texto: string): AnalysisResult {
       sinais.push({ id: r.id, titulo: r.titulo, descricao: r.descricao, peso: r.peso })
     }
   }
+
+  sinais.push(...sinaisDosAchados(texto, extrairAchados(texto)))
 
   const vistos = new Set<string>()
   for (const url of extrairUrls(texto)) {

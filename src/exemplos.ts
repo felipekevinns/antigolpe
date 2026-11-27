@@ -30,6 +30,21 @@ export const EXEMPLOS_TEXTO: Exemplo[] = [
       'Olá! Vi seu perfil e temos uma vaga home office: ganhe R$ 250 por dia só para curtir vídeos no YouTube. Sem experiência, pagamento na hora via pix. Responda SIM para começar!',
   },
   {
+    rotulo: 'Pix copia e cola',
+    valor:
+      'NUBANK: Sua fatura de R$ 487,30 está em atraso. Para evitar juros e o bloqueio do cartão, pague ainda hoje com o Pix copia e cola abaixo:\n00020126530014br.gov.bcb.pix0131pagamentos.fatura2026@gmail.com5204000053039865406487.305802BR5915MARCOS P SANTOS6006CUIABA62070503***6304024F',
+  },
+  {
+    rotulo: 'Boleto adulterado',
+    valor:
+      'Prezado cliente, segue a segunda via atualizada do seu boleto da Claro. Evite o corte da linha pagando até 04/12:\n23793.38193 00000.091231 45670.001507 1 16500000814990',
+  },
+  {
+    rotulo: 'Número de fora',
+    valor:
+      'Olá! Somos uma agência de marketing e estamos contratando para trabalho de casa: ganhe de R$ 200 a R$ 800 por dia avaliando produtos. Fale com a recrutadora Ana pelo WhatsApp +62 812-3456-7890',
+  },
+  {
     rotulo: 'Mensagem normal',
     valor:
       'Oi, tudo bem? A reunião do trabalho de faculdade ficou para quinta às 19h na biblioteca. Leva o notebook que a gente termina os slides lá.',

@@ -3,6 +3,7 @@ import { dividirEmPedacos, encontrarTrechos } from '../engine/highlight'
 import type { AnalysisResult, RiskLevel } from '../engine/types'
 import { analisarUrl, dissecarUrl } from '../engine/url'
 import { Carimbo } from './Carimbo'
+import { Conferencias } from './Conferencias'
 import { Visto } from './Tracos'
 
 const VEREDITO: Record<RiskLevel, { rotulo: string; titulo: string }> = {
@@ -174,7 +175,7 @@ function LinkReal({ link }: { link: string }) {
 export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: LaudoProps) {
   const idVeredito = useId()
   const v = VEREDITO[resultado.nivel]
-  const temConteudo = Boolean(conteudo || imagemUrl)
+  const temConteudo = Boolean(conteudo || imagemUrl || resultado.qrCode || resultado.achados)
   const n = (base: number) => String(base + (temConteudo ? 1 : 0)).padStart(2, '0')
 
   useEffect(() => {
@@ -215,6 +216,7 @@ export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: L
           ) : conteudo ? (
             <Transcricao texto={conteudo} resultado={resultado} />
           ) : null}
+          <Conferencias resultado={resultado} />
           {resultado.listaGoogle && resultado.listaGoogle !== 'indisponivel' && (
             <p className="lista-google" data-estado={resultado.listaGoogle}>
               <span className="lista-google__ponto" aria-hidden="true" />

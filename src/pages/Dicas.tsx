@@ -1,3 +1,5 @@
+import { InstalarApp } from '../components/InstalarApp'
+
 const GOLPES = [
   {
     nome: 'Falso parente ou amigo',
@@ -84,6 +86,8 @@ export function Dicas() {
           <p>Os golpes mais comuns no Brasil, os sinais que entregam cada um e o que fazer se algo der errado.</p>
         </div>
       </header>
+
+      <InstalarApp />
 
       <div className="dicas">
         <section className="bloco bloco--largo">

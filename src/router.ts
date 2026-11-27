@@ -5,12 +5,14 @@ export type Rota =
   | { pagina: 'historico' }
   | { pagina: 'laudo'; id: string }
   | { pagina: 'dicas' }
+  | { pagina: 'quiz' }
 
 function lerRota(): Rota {
   const partes = location.hash.replace(/^#\/?/, '').split('/')
   if (partes[0] === 'historico' && partes[1]) return { pagina: 'laudo', id: partes[1] }
   if (partes[0] === 'historico') return { pagina: 'historico' }
   if (partes[0] === 'dicas') return { pagina: 'dicas' }
+  if (partes[0] === 'quiz') return { pagina: 'quiz' }
   return { pagina: 'analisar' }
 }
 
@@ -43,5 +45,7 @@ export function href(r: Rota): string {
       return `#/historico/${r.id}`
     case 'dicas':
       return '#/dicas'
+    case 'quiz':
+      return '#/quiz'
   }
 }

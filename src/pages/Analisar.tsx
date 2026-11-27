@@ -155,7 +155,8 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
       conteudo = link.trim()
     } else {
       if (!imagem) return setErro('Escolha ou cole um print da conversa.')
-      entrada = { tipo: 'imagem', base64: imagem.base64, mimeType: imagem.mimeType }
+      // O conteúdo do QR Code (se houver) vai como texto: as regras, o leitor de Pix e o Google também o examinam.
+      entrada = { tipo: 'imagem', base64: imagem.base64, mimeType: imagem.mimeType, texto: imagem.qrCode }
       conteudo = ''
     }
 
@@ -166,6 +167,7 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
     let resultado: AnalysisResult
     try {
       resultado = await analisar(entrada, analisarComIA, consultarSafeBrowsing)
+      if (entrada.tipo === 'imagem' && entrada.texto) resultado = { ...resultado, qrCode: entrada.texto }
     } catch (e) {
       setEstado({ fase: 'ocioso' })
       setErro((e as Error).message)
@@ -304,6 +306,7 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
                       Print pronto
                     </p>
                     <p className="previa__nome">{imagem.nome}</p>
+                    {imagem.qrCode && <p className="previa__qr mono">QR Code detectado</p>}
                     <div className="ferramentas" style={{ marginTop: 10 }}>
                       <button className="botao-leve" onClick={() => arquivoRef.current?.click()}>
                         Trocar

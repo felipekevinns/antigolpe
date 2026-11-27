@@ -44,3 +44,21 @@ test('golpe da letra estrangeira é crítico', async ({ page }) => {
   await expect(laudo).toHaveAttribute('data-nivel', 'critico')
   await expect(laudo.getByText('Como você vê')).toBeVisible()
 })
+
+test('Pix copia e cola mostra o recebedor real', async ({ page }) => {
+  const laudo = await examinar(page, 'Mensagem', 'Pix copia e cola')
+  await expect(laudo.locator('.conferencia')).toContainText('MARCOS P SANTOS')
+  await expect(laudo).toHaveAttribute('data-nivel', 'critico')
+})
+
+test('quiz abre e responde', async ({ page }) => {
+  await page.goto('/#/quiz')
+  await page.getByRole('button', { name: 'É golpe' }).click()
+  await expect(page.getByText('Você acertou!')).toBeVisible()
+})
+
+test('app instalável: manifesto publicado', async ({ page, request }) => {
+  const href = await page.locator('link[rel=manifest]').getAttribute('href')
+  const manifesto = await (await request.get(href!)).json()
+  expect(manifesto.short_name).toBe('AntiGolpe')
+})

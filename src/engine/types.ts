@@ -1,3 +1,5 @@
+import type { Achados } from './achados'
+
 export type RiskLevel = 'baixo' | 'medio' | 'alto' | 'critico'
 
 export type InputType = 'texto' | 'imagem' | 'link'
@@ -25,6 +27,10 @@ export interface AnalysisResult {
   tipoGolpe?: string
   sinais: Signal[]
   recomendacoes: string[]
+  /** Pix copia e cola, boletos e telefones estrangeiros encontrados no conteúdo. */
+  achados?: Achados
+  /** Conteúdo de um QR Code encontrado no print. */
+  qrCode?: string
   /** Resultado da consulta à lista de sites perigosos do Google (só quando há links). */
   listaGoogle?: 'encontrado' | 'limpo' | 'indisponivel'
   /** Qual motor produziu o resultado. */
