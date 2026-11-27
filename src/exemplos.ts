@@ -39,6 +39,8 @@ export const EXEMPLOS_TEXTO: Exemplo[] = [
 export const EXEMPLOS_LINK: Exemplo[] = [
   { rotulo: 'Imita banco', valor: 'http://itau-desbloqueio.xyz/login' },
   { rotulo: 'Letra trocada', valor: 'https://nubamk.com.br/atualizar-cadastro' },
+  // O "і" abaixo é a letra cirílica U+0456 — visualmente idêntica ao "i" comum.
+  { rotulo: 'Letra estrangeira', valor: 'https://www.іtau.com.br/login' },
   { rotulo: 'Truque do @', valor: 'https://www.gov.br@valores-receber.top/consulta' },
   { rotulo: 'Encurtado', valor: 'https://bit.ly/3xPremio' },
   { rotulo: 'Site oficial', valor: 'https://www.correios.com.br' },

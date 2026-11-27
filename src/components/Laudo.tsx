@@ -105,7 +105,9 @@ function Transcricao({ texto, resultado }: { texto: string; resultado: AnalysisR
 function LinkReal({ link }: { link: string }) {
   const d = dissecarUrl(link)
   if (!d) return <p className="link-real">{link}</p>
-  const imita = analisarUrl(link).some((s) => s.id === 'url-imitacao-marca' || s.id === 'url-arroba')
+  const imita = analisarUrl(link).some((s) => s.id === 'url-imitacao-marca' || s.id === 'url-arroba' || s.id === 'url-homografo')
+  const h = d.homografo
+  const estrangeiras = h?.letras.filter((l) => l.alfabeto) ?? []
   return (
     <>
       <p className="link-real">
@@ -115,9 +117,55 @@ function LinkReal({ link }: { link: string }) {
         <span className="link-real__dominio">{d.dominio}</span>
         <span className="link-real__parte">{d.depois}</span>
       </p>
+
+      {h && (
+        <div className="homografo">
+          <div className="homografo__linha">
+            <span className="mono">Como você vê</span>
+            <span className="homografo__dominio">
+              {h.letras.map((l, i) =>
+                l.alfabeto ? (
+                  <mark key={i} className="homografo__letra" title={`Letra do alfabeto ${l.alfabeto}`}>
+                    {l.letra}
+                  </mark>
+                ) : (
+                  <span key={i}>{l.letra}</span>
+                ),
+              )}
+            </span>
+          </div>
+          <div className="homografo__linha">
+            <span className="mono">Como o computador lê</span>
+            <span className="homografo__dominio homografo__dominio--real">{h.computador}</span>
+          </div>
+          <ul className="homografo__lista">
+            {estrangeiras.map((l, i) => (
+              <li key={i}>
+                <b>{l.letra}</b> é uma letra do alfabeto {l.alfabeto}
+                {l.imita ? (
+                  <>
+                    , feita para parecer o <b>{l.imita}</b> comum
+                  </>
+                ) : null}
+                .
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <p className="link-real__explica">
-        Quem controla este site é <strong>{d.dominio}</strong>
-        {imita ? ' — e não a empresa que o endereço tenta lembrar.' : '. O resto do endereço pode ser escolhido livremente por quem criou o link.'}
+        {h ? (
+          <>
+            Este endereço <strong>não é</strong> o site que parece: as letras marcadas vêm de outro alfabeto, então o
+            computador o trata como um site totalmente diferente.
+          </>
+        ) : (
+          <>
+            Quem controla este site é <strong>{d.dominio}</strong>
+            {imita ? ' — e não a empresa que o endereço tenta lembrar.' : '. O resto do endereço pode ser escolhido livremente por quem criou o link.'}
+          </>
+        )}
       </p>
     </>
   )

@@ -8,8 +8,9 @@ export function normalizar(texto: string): string {
     .trim()
 }
 
+// Aceita letras de qualquer alfabeto no domínio (golpes usam letras cirílicas/gregas parecidas com as nossas).
 const URL_REGEX =
-  /\b((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|net|org|br|xyz|top|click|online|site|shop|live|icu|buzz|info|tk|ml|ga|cf|gq|cc|vip|work|rest|ly|gl|me|io|co|app|link)(?:\.[a-z]{2})?(?:\/[^\s<>"']*)?)/gi
+  /(?<![\p{L}\p{N}@.-])((?:https?:\/\/|www\.)[^\s<>"']+|(?:[\p{L}\p{N}-]+\.)+(?:com|net|org|br|xyz|top|click|online|site|shop|live|icu|buzz|info|tk|ml|ga|cf|gq|cc|vip|work|rest|ly|gl|me|io|co|app|link)(?:\.[a-z]{2})?(?![\p{L}\p{N}])(?:\/[^\s<>"']*)?)/giu
 
 /** Extrai URLs (com ou sem http) de um texto livre. */
 export function extrairUrls(texto: string): string[] {

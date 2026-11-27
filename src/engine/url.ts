@@ -1,3 +1,4 @@
+import { analisarHomografo } from './homografo'
 import type { Signal } from './types'
 
 /** Marcas frequentemente imitadas em golpes no Brasil e seus domínios oficiais. */
@@ -97,7 +98,10 @@ export function analisarUrl(entrada: string): Signal[] {
 
   const sinais: Signal[] = []
   const host = url.hostname.toLowerCase().replace(/^www\./, '')
-  const completo = (host + url.pathname + url.search).toLowerCase()
+  // Versão "visual" do domínio: letras de outros alfabetos trocadas pelas que imitam.
+  const homografo = analisarHomografo(host)
+  const hostVisual = homografo.esqueleto
+  const completo = (hostVisual + url.pathname + url.search).toLowerCase()
   const partes = host.split('.')
   const tld = partes[partes.length - 1]
 
@@ -119,12 +123,28 @@ export function analisarUrl(entrada: string): Signal[] {
     })
   }
 
-  if (host.startsWith('xn--') || host.includes('.xn--')) {
+  if (homografo.estrangeiras.length > 0) {
+    const copiaDe = Object.values(MARCAS)
+      .flat()
+      .find((d) => hostVisual === d || hostVisual.endsWith('.' + d))
+    const exemplos = homografo.estrangeiras
+      .slice(0, 3)
+      .map((l) => (l.imita ? `"${l.letra}" (${l.alfabeto}, imita "${l.imita}")` : `"${l.letra}" (${l.alfabeto})`))
+      .join(', ')
     sinais.push({
-      id: 'url-punycode',
-      titulo: 'Domínio com caracteres disfarçados',
-      descricao: 'O endereço usa letras especiais que imitam letras comuns para enganar visualmente.',
-      peso: 35,
+      id: 'url-homografo',
+      titulo: copiaDe ? `Cópia disfarçada de ${copiaDe}` : 'Letras de outro alfabeto no endereço',
+      descricao: copiaDe
+        ? `Na tela parece ${copiaDe}, mas é outro site: tem letras de outro alfabeto, idênticas às nossas — ${exemplos}.`
+        : `O endereço usa letras de outro alfabeto que parecem as nossas — ${exemplos}. É um truque para enganar visualmente.`,
+      peso: copiaDe ? 75 : 45,
+    })
+  } else if (homografo.soAcentos) {
+    sinais.push({
+      id: 'url-acentos',
+      titulo: 'Domínio com acentos',
+      descricao: 'O endereço tem letras acentuadas. Pode ser legítimo, mas confira se é exatamente o site que você conhece.',
+      peso: 10,
     })
   }
 
@@ -147,8 +167,8 @@ export function analisarUrl(entrada: string): Signal[] {
   }
 
   // Imitação de marca: nome da marca (ou parecido) no endereço, mas fora do domínio oficial.
-  const hostLimpo = desfazerDisfarce(host.replace(/-/g, ''))
-  const rotulos = host.split(/[.-]/).map(desfazerDisfarce)
+  const hostLimpo = desfazerDisfarce(hostVisual.replace(/-/g, ''))
+  const rotulos = hostVisual.split(/[.-]/).map(desfazerDisfarce)
   for (const [marca, oficiais] of Object.entries(MARCAS)) {
     if (ehDominioOficial(host, oficiais)) continue
     const contem = hostLimpo.includes(marca)
@@ -175,7 +195,7 @@ export function analisarUrl(entrada: string): Signal[] {
     })
   }
 
-  if ((host.match(/-/g) ?? []).length >= 2 || partes.length >= 5) {
+  if ((hostVisual.match(/-/g) ?? []).length >= 2 || partes.length >= 5) {
     sinais.push({
       id: 'url-estrutura',
       titulo: 'Endereço com estrutura estranha',
@@ -198,16 +218,24 @@ export function analisarUrl(entrada: string): Signal[] {
 
 const SUFIXOS_DUPLOS = ['com.br', 'gov.br', 'org.br', 'net.br', 'edu.br', 'art.br', 'blog.br', 'co.uk', 'com.ar', 'com.pt']
 
+export interface LetraDominio {
+  letra: string
+  alfabeto?: string
+  imita?: string
+}
+
 export interface UrlDissecada {
   protocolo: string
   /** Parte antes do domínio real (subdomínios) — é aqui que golpistas colocam nomes de marcas. */
   antes: string
-  /** O domínio que realmente controla o site. */
+  /** O domínio que realmente controla o site, como a pessoa vê (com as letras reais). */
   dominio: string
   /** Caminho, busca etc. */
   depois: string
   /** Texto antes de um "@" (ignorado pelo navegador). */
   disfarce: string
+  /** Quando há letras de outros alfabetos: o domínio letra a letra e como o computador o lê. */
+  homografo?: { letras: LetraDominio[]; computador: string }
 }
 
 /** Separa o link em partes para mostrar ao usuário qual é o site de verdade. */
@@ -215,18 +243,36 @@ export function dissecarUrl(entrada: string): UrlDissecada | null {
   const url = parseUrl(entrada)
   if (!url) return null
   const host = url.hostname.toLowerCase()
-  const partes = host.split('.')
-  const duplo = SUFIXOS_DUPLOS.some((s) => host === s || host.endsWith('.' + s))
+  const analise = analisarHomografo(host)
+  const visto = analise.unicode
+  const partes = visto.split('.')
+  const partesComputador = host.split('.')
+  const duplo = SUFIXOS_DUPLOS.some((s) => visto === s || visto.endsWith('.' + s))
   const qtd = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ? 4 : duplo ? 3 : 2
   const dominio = partes.slice(-qtd).join('.')
   const antes = partes.length > qtd ? partes.slice(0, -qtd).join('.') + '.' : ''
   const resto = url.pathname + url.search + url.hash
   const disfarce = url.username ? decodeURIComponent(url.username) + (url.password ? ':' + url.password : '') + '@' : ''
+
+  let homografo: UrlDissecada['homografo']
+  if (analise.estrangeiras.length > 0) {
+    const porIndice = new Map(analise.estrangeiras.map((l) => [l.indice, l]))
+    const inicio = [...visto].length - [...dominio].length
+    homografo = {
+      letras: [...dominio].map((letra, i) => {
+        const e = porIndice.get(inicio + i)
+        return e ? { letra, alfabeto: e.alfabeto, imita: e.imita } : { letra }
+      }),
+      computador: partesComputador.slice(-qtd).join('.'),
+    }
+  }
+
   return {
     protocolo: url.protocol + '//',
     antes,
     dominio: dominio + (url.port ? ':' + url.port : ''),
     depois: resto === '/' ? '' : resto,
     disfarce,
+    homografo,
   }
 }
