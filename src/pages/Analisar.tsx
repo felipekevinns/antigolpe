@@ -138,9 +138,14 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
   }, [receberImagem])
 
   const rolarParaPainel = () => {
-    if (window.matchMedia('(max-width: 979px)').matches) {
-      requestAnimationFrame(() => painelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-    }
+    requestAnimationFrame(() => {
+      if (window.matchMedia('(max-width: 979px)').matches) {
+        painelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        // No computador o layout muda de forma ao analisar: volta ao topo para o laudo aparecer inteiro.
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    })
   }
 
   async function examinar() {
@@ -219,7 +224,7 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
   const exemplos = modo === 'link' ? EXEMPLOS_LINK : EXEMPLOS_TEXTO
 
   return (
-    <div className="analisar">
+    <div className="analisar" data-fase={estado.fase}>
       <div className="coluna-entrada">
         <div className="chamada">
           <p className="chamada__selo mono">Verificador de golpes</p>

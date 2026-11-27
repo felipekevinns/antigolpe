@@ -2015,6 +2015,74 @@ p {
   }
 }
 
+/* Antes da primeira análise, no computador: o título ocupa a largura toda,
+   a ficha é a protagonista e o "Como funciona" vira uma nota ao lado dela. */
+@media (min-width: 980px) {
+  .analisar[data-fase='ocioso'] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: 56px;
+    row-gap: 40px;
+  }
+
+  .analisar[data-fase='ocioso'] .coluna-entrada {
+    display: contents;
+  }
+
+  .analisar[data-fase='ocioso'] .chamada {
+    grid-column: 1 / -1;
+  }
+
+  .analisar[data-fase='ocioso'] .chamada__titulo {
+    font-size: clamp(3.6rem, 6.2vw, 6.4rem);
+    max-width: 22ch;
+  }
+
+  .analisar[data-fase='ocioso'] .chamada__texto {
+    font-size: 1.1875rem;
+    max-width: 40rem;
+  }
+
+  .analisar[data-fase='ocioso'] .ficha {
+    grid-column: 1;
+  }
+
+  .analisar[data-fase='ocioso'] .area-texto {
+    min-height: 244px;
+  }
+
+  .analisar[data-fase='ocioso'] .painel {
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .analisar[data-fase='ocioso'] .vazio {
+    min-height: 0;
+    padding: 24px 26px 8px;
+  }
+
+  .analisar[data-fase='ocioso'] .vazio__titulo {
+    font-size: 1.125rem;
+    margin: 8px 0 10px;
+  }
+
+  .analisar[data-fase='ocioso'] .passos li {
+    grid-template-columns: 40px 1fr;
+    padding: 14px 0;
+  }
+
+  .analisar[data-fase='ocioso'] .passos li:last-child {
+    border-bottom: 0;
+  }
+
+  .analisar[data-fase='ocioso'] .passos strong {
+    font-size: 1rem;
+  }
+
+  .analisar[data-fase='ocioso'] .passos span {
+    font-size: 0.875rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
