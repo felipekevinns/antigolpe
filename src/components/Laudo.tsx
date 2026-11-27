@@ -26,10 +26,9 @@ export interface LaudoProps {
 }
 
 function formatarData(ms: number) {
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    .format(ms)
-    .replace('.', '')
-    .toUpperCase()
+  const d = new Date(ms)
+  const dois = (n: number) => String(n).padStart(2, '0')
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()} · ${dois(d.getHours())}:${dois(d.getMinutes())}`
 }
 
 function Regua({ pontuacao, nivel }: { pontuacao: number; nivel: RiskLevel }) {

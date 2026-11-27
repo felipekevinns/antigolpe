@@ -4,7 +4,7 @@ import type { AnalysisResult, InputType } from '../engine/types'
 import { converterResposta, INSTRUCOES, SCHEMA_RESPOSTA } from './prompt'
 
 /** Modelos tentados em ordem; se um falhar (limite, indisponível), tenta o próximo. */
-export const MODELOS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite']
+export const MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 const ai = getAI(app, { backend: new GoogleAIBackend() })
 
