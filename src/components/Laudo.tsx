@@ -214,6 +214,18 @@ export function Laudo({ resultado, numero, data, conteudo, imagemUrl, acoes }: L
           ) : conteudo ? (
             <Transcricao texto={conteudo} resultado={resultado} />
           ) : null}
+          {resultado.listaGoogle && resultado.listaGoogle !== 'indisponivel' && (
+            <p className="lista-google" data-estado={resultado.listaGoogle}>
+              <span className="lista-google__ponto" aria-hidden="true" />
+              <span>
+                <span className="mono">Lista de sites perigosos do Google</span>
+                <b>{resultado.listaGoogle === 'encontrado' ? 'Consta como perigoso' : 'Não consta'}</b>
+                {resultado.listaGoogle === 'limpo' && (
+                  <small>Não estar na lista não garante segurança: golpes novos levam um tempo para serem denunciados.</small>
+                )}
+              </span>
+            </p>
+          )}
         </section>
       )}
 

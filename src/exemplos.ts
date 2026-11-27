@@ -43,5 +43,7 @@ export const EXEMPLOS_LINK: Exemplo[] = [
   { rotulo: 'Letra estrangeira', valor: 'https://www.іtau.com.br/login' },
   { rotulo: 'Truque do @', valor: 'https://www.gov.br@valores-receber.top/consulta' },
   { rotulo: 'Encurtado', valor: 'https://bit.ly/3xPremio' },
+  // Endereço de teste oficial do Google: sempre consta como phishing na lista do Safe Browsing.
+  { rotulo: 'Denunciado ao Google', valor: 'https://testsafebrowsing.appspot.com/s/phishing.html' },
   { rotulo: 'Site oficial', valor: 'https://www.correios.com.br' },
 ]

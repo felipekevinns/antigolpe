@@ -1300,6 +1300,60 @@ p {
   border-radius: 3px;
 }
 
+/* Lista do Google (Safe Browsing) */
+.lista-google {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--linha);
+  background: #fffdf8;
+}
+
+.lista-google__ponto {
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--baixo);
+  box-shadow: 0 0 0 3px var(--baixo-fundo);
+}
+
+.lista-google[data-estado='encontrado'] {
+  border-color: var(--critico);
+  background: var(--critico-fundo);
+}
+
+.lista-google[data-estado='encontrado'] .lista-google__ponto {
+  background: var(--critico);
+  box-shadow: 0 0 0 3px #f8e4e0;
+}
+
+.lista-google .mono {
+  display: block;
+  color: var(--tinta-3);
+}
+
+.lista-google b {
+  display: block;
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+.lista-google[data-estado='encontrado'] b {
+  color: var(--critico);
+}
+
+.lista-google small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--tinta-2);
+}
+
 /* Sinais */
 .sinais {
   list-style: none;

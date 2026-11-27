@@ -81,3 +81,45 @@ describe('converterResposta', () => {
     expect(() => converterResposta(JSON.stringify({ ...valida, nivel: 'talvez' }), 'texto')).toThrow()
   })
 })
+
+describe('analisar + lista do Google (Safe Browsing)', () => {
+  const iaBaixo = async () => respostaIA({ nivel: 'baixo', pontuacao: 5, sinais: [], tipoGolpe: undefined, tipoEntrada: 'link' })
+
+  it('link denunciado vira crítico com o sinal do Google em primeiro', async () => {
+    const r = await analisar({ tipo: 'link', link: 'https://exemplo.com/x' }, iaBaixo, async () => ({
+      estado: 'encontrado',
+      ameacas: [{ url: 'https://exemplo.com/x', tipo: 'SOCIAL_ENGINEERING' }],
+    }))
+    expect(r.nivel).toBe('critico')
+    expect(r.listaGoogle).toBe('encontrado')
+    expect(r.sinais[0].id).toBe('google-safe-browsing')
+    expect(r.sinais[0].descricao).toContain('phishing')
+  })
+
+  it('link limpo mantém o resultado e registra que não consta', async () => {
+    const r = await analisar({ tipo: 'link', link: 'https://exemplo.com' }, iaBaixo, async () => ({ estado: 'limpo' }))
+    expect(r.nivel).toBe('baixo')
+    expect(r.listaGoogle).toBe('limpo')
+  })
+
+  it('consulta só os links encontrados no texto', async () => {
+    const listas = vi.fn(async () => ({ estado: 'limpo' }) as const)
+    await analisar({ tipo: 'texto', texto: 'veja bit.ly/abc e https://a.com' }, async () => respostaIA(), listas)
+    expect(listas).toHaveBeenCalledWith(expect.arrayContaining(['bit.ly/abc', 'https://a.com']))
+  })
+
+  it('texto sem links não consulta o Google', async () => {
+    const listas = vi.fn(async () => ({ estado: 'limpo' }) as const)
+    const r = await analisar({ tipo: 'texto', texto: 'oi, tudo bem?' }, async () => respostaIA({ nivel: 'baixo' }), listas)
+    expect(listas).not.toHaveBeenCalled()
+    expect(r.listaGoogle).toBeUndefined()
+  })
+
+  it('se a consulta falhar, a análise segue normalmente', async () => {
+    const r = await analisar({ tipo: 'link', link: 'http://itau-desbloqueio.xyz' }, () => Promise.reject(new Error('sem IA')), () =>
+      Promise.reject(new Error('sem rede')),
+    )
+    expect(r.origem).toBe('regras')
+    expect(r.listaGoogle).toBe('indisponivel')
+  })
+})

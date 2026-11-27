@@ -25,6 +25,8 @@ export interface AnalysisResult {
   tipoGolpe?: string
   sinais: Signal[]
   recomendacoes: string[]
+  /** Resultado da consulta à lista de sites perigosos do Google (só quando há links). */
+  listaGoogle?: 'encontrado' | 'limpo' | 'indisponivel'
   /** Qual motor produziu o resultado. */
   origem: 'ia' | 'regras'
   tipoEntrada: InputType

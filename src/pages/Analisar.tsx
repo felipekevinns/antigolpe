@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Entrada } from '../ai/gemini'
 import { analisar } from '../analyze'
+import { consultarSafeBrowsing } from '../safebrowsing'
 import { compartilhar } from '../compartilhar'
 import { Laudo } from '../components/Laudo'
 import { Seta, Visto } from '../components/Tracos'
@@ -175,7 +176,7 @@ export function Analisar({ avisar }: { avisar: (msg: string) => void }) {
       const { analisarComIA } = await carregarIA().catch(() => ({
         analisarComIA: () => Promise.reject(new Error('IA indisponível')),
       }))
-      resultado = await analisar(entrada, analisarComIA)
+      resultado = await analisar(entrada, analisarComIA, consultarSafeBrowsing)
     } catch (e) {
       setEstado({ fase: 'ocioso' })
       setErro((e as Error).message)

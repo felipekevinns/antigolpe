@@ -1,10 +1,13 @@
 import type { Entrada } from './ai/gemini'
+import { extrairUrls } from './engine/normalize'
 import { analisarLink, analisarTexto } from './engine/rules'
 import type { AnalysisResult, RiskLevel } from './engine/types'
+import { sinalDaLista, type ResultadoLista } from './safebrowsing'
 
 const ORDEM: RiskLevel[] = ['baixo', 'medio', 'alto', 'critico']
 
 export type AnalisadorIA = (e: Entrada) => Promise<AnalysisResult>
+export type ConsultaListas = (urls: string[]) => Promise<ResultadoLista>
 
 function analisarComRegras(e: Entrada): AnalysisResult | null {
   if (e.tipo === 'link') return analisarLink(e.link)
@@ -12,15 +15,13 @@ function analisarComRegras(e: Entrada): AnalysisResult | null {
   return e.texto?.trim() ? { ...analisarTexto(e.texto), tipoEntrada: 'imagem' } : null
 }
 
-/**
- * Analisa usando a IA e, se ela falhar, cai para o motor de regras local.
- * Quando os dois funcionam, o nível final nunca fica abaixo do que as regras
- * encontraram — assim um golpe óbvio nunca aparece como "baixo risco".
- */
-export async function analisar(e: Entrada, ia: AnalisadorIA): Promise<AnalysisResult> {
-  // Para links, valida antes de gastar uma chamada de IA (lança erro amigável se inválido).
-  const regras = analisarComRegras(e)
+function linksDaEntrada(e: Entrada): string[] {
+  if (e.tipo === 'link') return [e.link]
+  if (e.tipo === 'texto') return extrairUrls(e.texto)
+  return []
+}
 
+async function combinarIAeRegras(e: Entrada, ia: AnalisadorIA, regras: AnalysisResult | null): Promise<AnalysisResult> {
   let resultadoIA: AnalysisResult
   try {
     resultadoIA = await ia(e)
@@ -40,4 +41,34 @@ export async function analisar(e: Entrada, ia: AnalisadorIA): Promise<AnalysisRe
     }
   }
   return resultadoIA
+}
+
+/**
+ * Analisa usando a IA e, se ela falhar, cai para o motor de regras local.
+ * Quando os dois funcionam, o nível final nunca fica abaixo do que as regras
+ * encontraram — assim um golpe óbvio nunca aparece como "baixo risco".
+ * Links também são consultados (em paralelo) na lista de sites perigosos do Google.
+ */
+export async function analisar(e: Entrada, ia: AnalisadorIA, listas?: ConsultaListas): Promise<AnalysisResult> {
+  // Para links, valida antes de gastar chamadas (lança erro amigável se inválido).
+  const regras = analisarComRegras(e)
+  const links = linksDaEntrada(e)
+
+  const consulta: Promise<ResultadoLista | undefined> =
+    listas && links.length ? listas(links).catch(() => ({ estado: 'indisponivel' }) as const) : Promise.resolve(undefined)
+
+  const [resultado, lista] = await Promise.all([combinarIAeRegras(e, ia, regras), consulta])
+  if (!lista) return resultado
+
+  if (lista.estado === 'encontrado') {
+    return {
+      ...resultado,
+      nivel: 'critico',
+      pontuacao: Math.max(resultado.pontuacao, 99),
+      resumo: 'Este link já foi denunciado e está na lista de sites perigosos do Google. Não abra e não digite nenhum dado nele.',
+      sinais: [sinalDaLista(lista.ameacas), ...resultado.sinais],
+      listaGoogle: 'encontrado',
+    }
+  }
+  return { ...resultado, listaGoogle: lista.estado }
 }
